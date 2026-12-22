@@ -178,6 +178,65 @@ def checkpoint():
          css=".claim{animation:claim 7s ease infinite both}@keyframes claim{0%{opacity:0}5%,85%{opacity:1}92%,100%{opacity:0}}")
 
 
+SKILLS = [
+    ("Languages", ["Python", "Java", "C", "C++", "SQL"]),
+    ("AI", ["LLM agents", "Tool calling", "Prompt design", "Deep learning"]),
+    ("Backend", ["FastAPI", "Flask", "PostgreSQL", "MySQL", "Node.js"]),
+    ("Web", ["React", "MongoDB", "Tailwind CSS", "Streamlit"]),
+    ("Tools", ["Docker", "Git", "GitHub Actions", "Codespaces"]),
+]
+
+JOBS = [  # newest first: when, where, role, what I did
+    ("Dec 2026 - now", "Acutix Soft", "Intern", "Testing and fixing clinic management software"),
+    ("Aug - Sep 2026", "ElevanceSkills", "Data Science Intern", "Computer vision web app and data cleaning"),
+    ("May - Jun 2026", "Maverick Realtess", "Data Analyst Intern", "Data analysis for an investment firm"),
+]
+
+CERTS = [
+    ("Algorithms, Theory and Machines", "Princeton University"),
+    ("Claude with Google Vertex AI", "AI course"),
+    ("Cyber Security job simulation", "Datacom"),
+]
+
+
+def skills():
+    b = text(38, 50, "What I work with", 25, "G", cls="rise", extra='letter-spacing="-.6"')
+    b += text(802, 48, "learning now: DSA, full-stack", 13, "M", MUTED, "fade", .3, 'text-anchor="end"')
+    n = 0
+    for r, (group, items) in enumerate(SKILLS):
+        y, x = 74 + r * 42, 150
+        b += text(40, y + 20, group, 14, "M", MUTED, "fade", .2 + r * .1)
+        for item in items:
+            w = len(item) * 8.45 + 28  # mono letters are all the same width
+            hot = r < 2 and item in ("Python", "LLM agents")
+            b += (f'<g class="pop" style="animation-delay:{.3 + n * .05:.2f}s"><rect x="{x}" y="{y}" width="{w:.1f}" height="31" '
+                  f'rx="9" fill="{ACCENT if hot else PAPER}" stroke="{ACCENT if hot else LINE}"/>'
+                  + text(f"{x + w / 2:.1f}", y + 20.5, item, 14, "M", INK, extra='text-anchor="middle"') + "</g>")
+            x, n = round(x + w + 9, 1), n + 1
+    card("skills", 840, 298, "Skills. " + ". ".join(f"{g}: {', '.join(i)}" for g, i in SKILLS), b)
+
+
+def journey():
+    b = text(38, 50, "Experience", 25, "G", cls="rise", extra='letter-spacing="-.6"')
+    b += f'<path d="M46 86V{86 + 82 * (len(JOBS) - 1)}" stroke="{LINE}" stroke-width="2"/>'
+    for i, (when, where, role, did) in enumerate(JOBS):
+        y, d = 91 + i * 82, .3 + i * .2
+        b += f'<circle cx="46" cy="{y - 5}" r="6" fill="{INK if i else ACCENT}" stroke="{BG}" stroke-width="3" class="pop" style="animation-delay:{d:.1f}s"/>'
+        b += text(68, y, where, 18, "G", cls="fade", delay=d)
+        b += text(445, y, when, 13, "M", MUTED, "fade", d, 'text-anchor="end"')
+        b += text(68, y + 22, role, 14.5, "I", INK, "fade", d + .1)
+        b += text(68, y + 42, did, 14.5, "I", MUTED, "fade", d + .15)
+    b += f'<path d="M482 34V306" stroke="{LINE}"/>'
+    b += text(518, 50, "Education", 25, "G", cls="rise", delay=.2, extra='letter-spacing="-.6"')
+    b += text(518, 84, "B.Tech CSE, SRMIST", 15.5, "I", INK, "fade", .4)
+    b += text(518, 105, "Second year · CGPA 8.5", 14.5, "I", MUTED, "fade", .5)
+    b += text(518, 158, "Certificates", 25, "G", cls="rise", delay=.4, extra='letter-spacing="-.6"')
+    for i, (what, who) in enumerate(CERTS):
+        y = 189 + i * 46
+        b += text(518, y, what, 15.5, "I", INK, "fade", .6 + i * .1) + text(518, y + 19, who, 13, "M", MUTED, "fade", .65 + i * .1)
+    card("journey", 840, 336, "Experience, education and certificates", b)
+
+
 def activity(days):
     total = sum(d["count"] for d in days)
     end = dt.date.fromisoformat(days[-1]["date"])
@@ -224,7 +283,7 @@ def activity(days):
 def graph(days):
     first = dt.date.fromisoformat(days[0]["date"])
     lead = (first.weekday() + 1) % 7  # GitHub weeks start on Sunday
-    b = text(38, 50, "Every day, in orange", 25, "G", cls="rise", extra='letter-spacing="-.6"')
+    b = text(38, 50, "My year, in orange", 25, "G", cls="rise", extra='letter-spacing="-.6"')
     b += text(802, 48, "refreshed daily", 13, "M", MUTED, "fade", .3, 'text-anchor="end"')
     last_label = -9
     for i, d in enumerate(days):
@@ -254,6 +313,8 @@ if __name__ == "__main__":
     hero()
     mini_coder()
     checkpoint()
+    skills()
+    journey()
     activity(days)
     graph(days)
     tile("portfolio", ACCENT, INK, "Portfolio", "Projects, skills and", "experience in one place.", .1)
